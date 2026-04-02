@@ -1,0 +1,805 @@
+export const phases = [
+  {
+    id: 'phase-1',
+    number: 1,
+    title: 'Foundation',
+    subtitle: 'Install · first session · /init · basic prompting',
+    color: 'violet',
+    hex: '#7950f2',
+    lessons: [
+      {
+        id: 'install',
+        title: 'Installing Claude Code',
+        subtitle: 'npm install -g @anthropic-ai/claude-code',
+        duration: '10 min',
+        content: {
+          overview: 'Claude Code is a command-line tool — it lives in your terminal and operates directly on your project files. Unlike browser-based AI tools, it can read your entire codebase, run commands, edit files, and work autonomously while you watch or step away entirely.',
+          steps: [
+            {
+              title: 'Requirements',
+              body: 'Before installing, make sure you have:\n- Node.js (any recent LTS version)\n- A Claude Pro, Max, or API subscription — the free plan does not include terminal access\n- A terminal: macOS Terminal, iTerm2, Windows Terminal, or the built-in VS Code terminal all work',
+              code: 'node --version\n# Should output v18.0.0 or higher',
+              lang: 'bash',
+            },
+            {
+              title: 'Install globally',
+              body: 'Install the Claude Code CLI globally via npm.',
+              code: 'npm install -g @anthropic-ai/claude-code',
+              lang: 'bash',
+            },
+            {
+              title: 'Launch in your project',
+              body: 'Navigate to any project folder and run claude. The first time, it opens a browser window to authenticate with your Anthropic account — do it once and you\'re set for all future sessions.',
+              code: 'cd your-project\nclaude',
+              lang: 'bash',
+            },
+            {
+              title: 'The permission system',
+              body: 'By default, Claude Code pauses and asks permission before running commands or editing files. Once you\'re comfortable with what Claude Code can do, you can skip those prompts with this alias:',
+              code: '# Add to ~/.zshrc or ~/.bashrc\nalias cc="claude --dangerously-skip-permissions"',
+              lang: 'bash',
+            },
+            {
+              title: 'Connect to VS Code',
+              body: 'Once Claude Code is running, connect it to your editor. After this, git diffs open in VS Code with proper syntax highlighting instead of the terminal — a much better review experience.',
+              code: '/ide',
+              lang: 'bash',
+            },
+            {
+              title: 'Keep it updated',
+              body: 'Claude Code ships new features frequently. Run this periodically.',
+              code: 'claude update',
+              lang: 'bash',
+            },
+          ],
+          tips: [
+            'Despite the scary flag name, --dangerously-skip-permissions is similar to Cursor\'s "yolo mode." Most power users run with it daily.',
+            'The /ide connection gives you syntax-highlighted diffs in VS Code — much better than raw terminal output.',
+            'Run `claude --version` to verify your installation.',
+            'Claude Code works best when launched from the root of your project directory.',
+          ],
+        },
+      },
+      {
+        id: 'init',
+        title: 'Using /init',
+        subtitle: 'Generate CLAUDE.md — Claude\'s project memory',
+        duration: '15 min',
+        content: {
+          overview: '/init scans your current project and auto-generates a starter CLAUDE.md. Claude looks at your folder structure, tech stack, package.json scripts, and conventions it can detect — then writes them into a memory file it reads at the start of every future session.',
+          steps: [
+            {
+              title: 'Run /init',
+              body: 'Inside Claude Code, run /init. Claude scans your project and generates CLAUDE.md.',
+              code: '/init',
+              lang: 'bash',
+            },
+            {
+              title: 'What you get',
+              body: 'A starter file with detected build/test/lint commands, inferred folder structure, and basic conventions Claude noticed. Think of it as a first draft — not a finished product.',
+              code: '# Example generated CLAUDE.md\n\n## Commands\n- Build: `npm run build`\n- Test: `npm test`\n- Lint: `npm run lint`\n\n## Structure\n- src/components/ — React components\n- src/utils/ — Helper functions',
+              lang: 'markdown',
+            },
+            {
+              title: 'After /init — always refine it',
+              body: 'The generated file often includes obvious things that don\'t need spelling out. Edit it:\n1. Delete anything generic or obvious — every unnecessary line costs context tokens\n2. Add things Claude couldn\'t infer — architecture decisions, forbidden patterns, naming conventions\n3. Use @imports to move detailed sections into separate files and keep the main file lean',
+              code: '# After editing — lean and precise\n\n## Commands\n- Build: `npm run build`\n- Test: `npm test`\n- Type check: `npx tsc --noEmit`\n\n## Never\n- Never use default exports\n- Never store secrets in .env.local (use Vault)\n- Never push directly to main\n\nSee @docs/architecture.md for system design\nSee @docs/conventions.md for code style rules',
+              lang: 'markdown',
+            },
+            {
+              title: 'When to run /init',
+              body: 'Use /init based on your situation:',
+              code: 'Existing codebase   → Run /init — Claude discovers real conventions\nBrand new project   → Write CLAUDE.md manually first, run /init later\nProject has grown   → Re-run anytime to refresh the file',
+              lang: 'text',
+            },
+            {
+              title: 'New projects: write CLAUDE.md first',
+              body: 'For greenfield projects, skip /init initially. Write your CLAUDE.md by hand first. Then when you start Claude Code, it already has your full vision as context from the very first message.',
+              code: '# Write this BEFORE writing any code\n\n## What we\'re building\nA SaaS app for invoice management with Stripe billing\n\n## Tech Stack\n- Frontend: Next.js 14 (App Router)\n- Backend: Next.js API routes\n- DB: Supabase PostgreSQL\n- Auth: Supabase Auth\n- Payments: Stripe\n\n## Architecture Rules\n- Use server components by default\n- Client components only when needed (state, events)\n- ALL DB calls go through src/lib/db.ts\n\n## Never\n- Never push to main directly\n- Never install packages without asking first',
+              lang: 'markdown',
+            },
+          ],
+          tips: [
+            'Key insight: /init is great for existing codebases where Claude can discover conventions. For new projects, write CLAUDE.md yourself first — Claude builds to your spec.',
+            'For new projects, the most valuable thing in CLAUDE.md early isn\'t code — it\'s intent. What problem does this solve? What decisions have you already made?',
+            'Re-run /init anytime as your project grows — Claude will update the file.',
+            'Every line in CLAUDE.md competes for context space with actual work. Delete the obvious.',
+          ],
+        },
+      },
+      {
+        id: 'basic-commands',
+        title: 'Basic Commands & Syntax',
+        subtitle: '@file · !bash · /commands · keyboard shortcuts',
+        duration: '20 min',
+        content: {
+          overview: 'Three core syntaxes form the foundation of Claude Code: @ to reference files, ! to run shell commands, and / for slash commands. Plus essential keyboard shortcuts you\'ll use every session.',
+          steps: [
+            {
+              title: '@ — Reference files and directories',
+              body: 'The @ symbol loads a file or directory directly into Claude\'s context. Claude reads the file before responding.\n\nImportant behaviors:\n- File → includes full file content\n- Directory → provides a listing with file info, but NOT all file contents\n- File references are case-sensitive on Linux/Mac\n- Use tab completion after @ to navigate — prevents path errors',
+              code: '# Reference a single file\n@package.json\n@src/components/Header.tsx\n\n# Reference a directory (listing only, not contents)\n@src/utils/\n\n# Inside CLAUDE.md — import other files on-demand\nSee @docs/api-patterns.md for API conventions\nSee @package.json for available npm scripts',
+              lang: 'bash',
+            },
+            {
+              title: 'Explain relationships, not just file lists',
+              body: 'Giving Claude context about HOW files relate produces much better results than just listing them.',
+              code: '# Less effective\n@src/services/payment.ts @src/api/stripe.ts @src/models/Transaction.ts\n\n# More effective\nI\'m refactoring payment processing. The current flow is in:\n@src/services/payment.ts (main logic)\n@src/api/stripe.ts (payment provider integration)\n@src/models/Transaction.ts (data model)\nThe new architecture should separate concerns better.',
+              lang: 'bash',
+            },
+            {
+              title: 'Dynamic context bonus',
+              body: 'When you use @ to reference a file, Claude Code automatically pulls in any CLAUDE.md files present in that file\'s directory and its parent directories — ensuring Claude has the most relevant localized context for the task.',
+              code: '# When you reference this file:\n@src/payments/stripe.ts\n\n# Claude also automatically loads:\n# src/payments/CLAUDE.md  (if it exists)\n# src/CLAUDE.md           (if it exists)\n# CLAUDE.md               (project root)',
+              lang: 'bash',
+            },
+            {
+              title: '! — Run shell commands',
+              body: 'Prefix any shell command with ! to run it directly. The command and its output land in context immediately.\n\nWhy use ! instead of asking Claude? The ! prefix bypasses Claude\'s conversational mode entirely — it uses fewer tokens and is faster than asking Claude to run the same command.',
+              code: '!npm test\n!git status\n!cat error.log\n!ls -la src/',
+              lang: 'bash',
+            },
+            {
+              title: '@ for MCP resources too',
+              body: '@ also works for referencing MCP server resources.',
+              code: '@github:issue://123\n@database:schema://users\n@github:pr://456 review this PR for security issues',
+              lang: 'bash',
+            },
+            {
+              title: 'Essential keyboard shortcuts',
+              body: 'Memorize these — you\'ll use them every session.',
+              code: 'Escape       — Stop Claude mid-response\n             (NOT Ctrl+C — that exits Claude entirely)\nEsc+Esc      — Enter rewind mode (scroll back with ↑)\nShift+Tab    — Toggle Plan Mode on/off\nCtrl+G       — Open current plan in your editor\nCtrl+O       — View transcript / hook logs\n↑ arrow      — Navigate previous messages\n\n# File references\nHold Shift while dragging a file into terminal\n  → Creates an @ reference (not opens it)\n\n# Images\nCtrl+V (not Cmd+V on Mac) — Paste images from clipboard',
+              lang: 'text',
+            },
+          ],
+          tips: [
+            'Tab completion after @ is essential — much faster than typing full paths and prevents case errors.',
+            'Ctrl+C exits Claude entirely. Escape just stops the current response — use Escape.',
+            'Combine syntaxes: "@src/api.ts the tests are failing — !npm test shows the error"',
+            'The ! command is faster and cheaper than asking Claude to run the same command conversationally.',
+          ],
+        },
+      },
+    ],
+  },
+  {
+    id: 'phase-2',
+    number: 2,
+    title: 'Context Management',
+    subtitle: 'The #1 skill — context window is finite and fills fast',
+    color: 'teal',
+    hex: '#12b886',
+    lessons: [
+      {
+        id: 'context-window',
+        title: 'Understanding the Context Window',
+        subtitle: 'Your scarcest resource — manage it actively',
+        duration: '10 min',
+        content: {
+          overview: 'The context window is the most important concept in Claude Code. Everything in your session lives here — and performance degrades as it fills. A single debugging session or codebase exploration can consume tens of thousands of tokens.',
+          steps: [
+            {
+              title: 'What consumes context',
+              body: 'Every piece of information in your session eats tokens:',
+              code: '• Every message in the conversation\n• Every file Claude reads (full content via @ references)\n• Every command output (! commands)\n• Your CLAUDE.md and all @imported files\n• Hook outputs and tool results\n• MCP server responses',
+              lang: 'text',
+            },
+            {
+              title: 'Context degradation thresholds',
+              body: 'Performance degrades in stages as context fills. Don\'t wait until the red zone — act at orange.',
+              code: '0–50%   🟢 Healthy  — Work freely\n50–70%  🟡 Aware    — Stay mindful of what you load\n70–90%  🟠 Warning  — Run /compact proactively\n90%+    🔴 Critical — Run /clear — mandatory\n\n# The degradation timeline:\n# At 70%: Claude starts losing precision\n# At 85%: Hallucinations increase\n# At 90%+: Responses become erratic',
+              lang: 'text',
+            },
+            {
+              title: 'Check context with /context',
+              body: 'Run /context to see current token usage, loaded memory files, and a full token breakdown. It also tells you when autocompaction will happen — when Claude automatically trims older context because the limit is running low.',
+              code: '/context\n\n# Shows:\n# - Current token usage %\n# - Which CLAUDE.md files are loaded\n# - Full token breakdown by source\n# - When autocompaction will trigger',
+              lang: 'bash',
+            },
+            {
+              title: 'The golden rule',
+              body: 'Load only what you need, when you need it. Use @ references deliberately rather than letting Claude explore broadly. The more precise your context loading, the longer your session stays sharp.',
+              code: '# Too broad — wastes context\n@src/ why is the login slow?\n\n# Surgical — loads only what\'s needed\n@src/auth/session.ts @src/middleware/auth.ts\nwhy is the login slow?',
+              lang: 'bash',
+            },
+          ],
+          tips: [
+            'Run /context proactively — don\'t wait until things break.',
+            'Use @imports in CLAUDE.md so detailed docs load on-demand. Only the reference consumes tokens at startup — the full file is only read when Claude needs it.',
+            'CLAUDE.md is always loaded — keep it lean so it doesn\'t eat your working context.',
+            'Start a new session for each major task to begin with a clean slate.',
+          ],
+        },
+      },
+      {
+        id: 'claude-md',
+        title: 'CLAUDE.md — Project Memory',
+        subtitle: 'The single most impactful file you can create',
+        duration: '20 min',
+        content: {
+          overview: 'CLAUDE.md is the single most impactful file you can create for a Claude Code project. Claude reads it automatically at the start of every conversation — it\'s Claude\'s persistent memory across sessions.\n\nWithout CLAUDE.md, Claude starts every session with no memory of the last one. It doesn\'t know your code style, how to run tests, your branch naming convention, or that quirky workaround in your auth module. You end up repeating yourself every session. CLAUDE.md fixes that.',
+          steps: [
+            {
+              title: 'Commands Claude needs to know',
+              body: 'Always include your build, test, lint, and type-check commands. This is the most fundamental thing to put in CLAUDE.md.',
+              code: '## Commands\n- Build: `npm run build`\n- Test: `npm test`\n- Lint: `npm run lint`\n- Dev server: `npm run dev`\n- Type check: `npx tsc --noEmit`',
+              lang: 'markdown',
+            },
+            {
+              title: 'Code style rules',
+              body: 'Document conventions Claude can\'t infer from reading the code.',
+              code: '## Code Standards\n- Use TypeScript strict mode\n- Prefer functional components over class components\n- Write descriptive variable names (no single letters except loop counters)\n- Add JSDoc comments for public functions\n- Keep components under 200 lines\n- Use custom hooks for complex state logic',
+              lang: 'markdown',
+            },
+            {
+              title: 'Architecture and "Never" rules',
+              body: 'The most valuable entries are things Claude should NEVER do — these prevent costly mistakes.',
+              code: '## Architecture\n- Frontend: Next.js 14 with TypeScript\n- Backend: Node.js with Express\n- Database: PostgreSQL with Prisma ORM\n- Auth: NextAuth.js\n\n## Never\n- Never edit .env files directly\n- Never push to main branch\n- Never use class components\n- Never install packages without asking first',
+              lang: 'markdown',
+            },
+            {
+              title: 'Keep it lean with @imports',
+              body: 'Every line competes with actual work for context space. Use @imports to split detailed sections into separate files that load on-demand.',
+              code: '# In CLAUDE.md — short and scannable\n## Quick Reference\n- Build: `npm run build`\n- Test: `npm test`\n\nSee @docs/api-patterns.md for API conventions\nSee @docs/testing-guide.md for test standards\nSee @docs/architecture.md for system design',
+              lang: 'markdown',
+            },
+            {
+              title: 'The .claude/rules/ folder',
+              body: 'Organize instructions by topic in .claude/rules/. Add paths frontmatter so rules only load for specific file types — keeping context lean for everything else.',
+              code: '# .claude/rules/typescript.md\n---\npaths:\n  - "**/*.ts"\n  - "**/*.tsx"\n---\n# TypeScript Rules\n- Prefer interfaces over types\n- Use strict null checks\n- No `any` — use `unknown` if necessary\n\n# .claude/rules/testing.md\n---\npaths:\n  - "**/*.test.ts"\n---\n# Testing Rules\n- Use describe/it blocks\n- Mock at the boundary, not internals',
+              lang: 'markdown',
+            },
+            {
+              title: 'Nested CLAUDE.md for sub-modules',
+              body: 'Place CLAUDE.md in subdirectories for module-specific context that only applies when working in that area.',
+              code: 'my-project/\n  CLAUDE.md              # project-wide rules\n  src/\n    payments/\n      CLAUDE.md          # payments-specific context\n    auth/\n      CLAUDE.md          # auth-specific context',
+              lang: 'text',
+            },
+          ],
+          tips: [
+            'For greenfield projects, write CLAUDE.md BEFORE writing any code. Give Claude your full vision from the very first message.',
+            'The most valuable thing in CLAUDE.md early isn\'t code — it\'s intent. What problem does this solve? What decisions have you already made?',
+            'Review CLAUDE.md after big refactors — it gets stale.',
+            'Short, scannable sections beat long paragraphs. Include example code for conventions — Claude learns from examples better than prose.',
+          ],
+        },
+      },
+      {
+        id: 'compact-clear',
+        title: '/compact and /clear',
+        subtitle: 'Two commands you\'ll use every session',
+        duration: '10 min',
+        content: {
+          overview: '/compact and /clear are your two tools for context health. Know when to use each — and use them before you hit the limit, not after.',
+          steps: [
+            {
+              title: '/compact — Compress and continue',
+              body: 'Compresses conversation history — keeps important context while freeing up token space. Use when you want to continue the same task. You can give it focus instructions to preserve what matters.',
+              code: '/compact\n\n# With focus instructions:\n/compact keep the auth implementation details\n/compact focus on the database schema decisions\n/compact remember we decided to use PostgreSQL not MongoDB',
+              lang: 'bash',
+            },
+            {
+              title: '/clear — Full reset',
+              body: 'Wipes the entire conversation completely — same as closing and starting a fresh Claude session. CLAUDE.md is still re-loaded automatically.',
+              code: '/clear',
+              lang: 'bash',
+            },
+            {
+              title: 'Which to choose',
+              body: 'Pick based on what you\'re doing next:',
+              code: 'Same task, session getting long   → /compact\nSwitching to a different task     → /clear\nContext at 70–90%                 → /compact\nContext at 90%+                   → /clear (mandatory)\nClaude is confused or forgetting  → /clear\nWant to preserve some history     → /compact',
+              lang: 'text',
+            },
+            {
+              title: 'Pro tip: clear often, don\'t hoard context',
+              body: 'Experienced users clear aggressively — every time you start something new, clear the chat. You don\'t need old history eating your tokens, and you don\'t need Claude running compaction calls summarizing old conversations.',
+              code: '# Every new task = fresh context\n/clear\n\n# The ↑ arrow navigates back through past chats\n# even from previous sessions — nothing is lost',
+              lang: 'bash',
+            },
+            {
+              title: 'Resume previous sessions',
+              body: 'You can pick up where you left off after using /clear or restarting.',
+              code: 'claude --continue    # Resume most recent conversation\nclaude --resume      # Open a picker to choose from session list',
+              lang: 'bash',
+            },
+          ],
+          tips: [
+            'Don\'t wait until context is full — compact at ~70%, clear between tasks.',
+            'Use /compact proactively before starting a new phase of work within the same session.',
+            'After /clear, CLAUDE.md is re-read automatically — your project context is preserved.',
+            'claude --resume is great when you\'ve been away and want to continue a specific past conversation.',
+          ],
+        },
+      },
+    ],
+  },
+  {
+    id: 'phase-3',
+    number: 3,
+    title: 'Plan-First Workflow',
+    subtitle: 'Research → Plan → Execute → Review',
+    color: 'blue',
+    hex: '#228be6',
+    lessons: [
+      {
+        id: 'plan-mode',
+        title: 'Plan Mode',
+        subtitle: 'Shift+Tab — the single biggest workflow improvement',
+        duration: '20 min',
+        content: {
+          overview: 'Plan Mode enforces a hard boundary between thinking and doing. Claude explores your codebase in read-only mode and creates a plan — but cannot make any file changes until you explicitly switch it back.',
+          steps: [
+            {
+              title: 'The problem Plan Mode solves',
+              body: 'Without Plan Mode, Claude jumps straight to coding. It reads files and writes code simultaneously, solving as it goes. This feels fast but means Claude can confidently head in the wrong direction before you realize it. By the time you notice, your context window is half-used on the wrong approach.',
+              code: '# Without Plan Mode (the problem)\nYou: "Add Google OAuth to this app"\nClaude: [immediately starts writing code]\nClaude: [20 files edited, wrong approach]\nYou: "Wait, I wanted a different flow"\n# Too late — context is half gone\n\n# With Plan Mode (the solution)\nYou: "Add Google OAuth" [in Plan Mode]\nClaude: [reads files, asks questions]\nClaude: "Here\'s my plan. Does this match your intent?"\nYou: "Yes / actually change step 3"\nClaude: [implements the approved plan]',
+              lang: 'text',
+            },
+            {
+              title: 'How to activate',
+              body: 'Press Shift+Tab to toggle Plan Mode on. The prompt turns orange — Claude can read files and explore but cannot edit anything. Press Shift+Tab again to switch back.',
+              code: '# Press Shift+Tab\n# Prompt turns orange = Plan Mode is active\n# Press Shift+Tab again to exit Plan Mode',
+              lang: 'bash',
+            },
+            {
+              title: 'The recommended workflow, step by step',
+              body: 'Follow this sequence for any non-trivial task:',
+              code: 'Step 1: Shift+Tab → Enter Plan Mode\n\nStep 2: Describe your task\n  "I want to add Google OAuth to this app"\n\nStep 3: Claude explores in read-only mode\n  - Reads auth files, session management, env vars\n  - Asks: "Are you using Express sessions or JWT currently?"\n  - Asks: "Should OAuth callback redirect to /dashboard?"\n\nStep 4: Ask Claude for a plan\n  "What files need to change? What\'s the session flow?\n   Create a detailed implementation plan."\n\nStep 5: Ctrl+G → Open plan in your text editor\n  - Review every step\n  - Edit sections you disagree with\n  - Add constraints Claude missed\n  - Remove steps that don\'t apply\n\nStep 6: Shift+Tab → Back to Normal Mode\n  "Implement the OAuth flow from your plan."',
+              lang: 'text',
+            },
+            {
+              title: 'Ctrl+G — Editing the plan',
+              body: 'When Claude produces a plan, press Ctrl+G to open it directly in your text editor. Rewrite sections, add constraints, remove steps — then Claude executes against your edited version. This is one of the most underused features in Claude Code.',
+              code: '# After Claude writes a plan:\n# Press Ctrl+G → plan opens in VS Code\n\n# Example edits you might make:\n# - "Do NOT change the payments module"\n# - Remove a step you don\'t want\n# - Add "Run npm test after each file"\n# - Clarify the expected output format\n\n# Save and close — Claude reads your changes\n# Then: "Implement the OAuth flow from your plan."',
+              lang: 'bash',
+            },
+            {
+              title: 'Why this matters for new projects',
+              body: 'For greenfield projects, Plan Mode is invaluable. Claude asks about your architecture before writing a single file. You catch misunderstandings when it costs zero tokens to correct — and the plan itself becomes a document you can paste into CLAUDE.md.',
+              code: '# In Plan Mode on a new project:\n"I want to build a SaaS app with Next.js,\nStripe billing, and Supabase auth.\nBefore writing anything, explore the\nproject structure and create an architecture plan."\n\n# Claude will:\n# - Ask about your requirements\n# - Propose folder structure\n# - Identify key decisions\n# - Create a plan for your review\n# - Wait before writing a single file',
+              lang: 'bash',
+            },
+          ],
+          tips: [
+            '"Letting Claude jump straight to coding can produce code that solves the wrong problem." — Anthropic\'s official best practices.',
+            'Never skip Plan Mode for tasks touching more than 2 files.',
+            'Claude will sometimes enter Plan Mode automatically on complex tasks — this is a good sign.',
+            'The plan itself is valuable documentation — paste it into CLAUDE.md after approval.',
+          ],
+        },
+      },
+      {
+        id: 'feedback-loops',
+        title: 'Feedback Loops and Rewind',
+        subtitle: '2–3x quality improvement + your safety net',
+        duration: '20 min',
+        content: {
+          overview: 'Give Claude a feedback loop so it can catch and fix its own mistakes without you stepping in. Boris Cherny (creator of Claude Code) says this alone gives a 2–3x quality improvement. Pair it with Rewind as your safety net.',
+          steps: [
+            {
+              title: 'The core pattern',
+              body: 'Include test commands, linter checks, or expected outputs directly in your prompt. Claude runs them, sees failures, and fixes them — no intervention needed.',
+              code: '"Refactor the auth middleware to use JWT\ninstead of session tokens.\n\nRun the existing test suite after making changes.\nFix any failures before finishing."',
+              lang: 'bash',
+            },
+            {
+              title: 'With TypeScript',
+              body: 'Use tsc --noEmit as a type-check gate after every change.',
+              code: '"Refactor the payment service to use the new Stripe SDK.\nRun: npx tsc --noEmit after changes.\nFix all type errors before finishing."',
+              lang: 'bash',
+            },
+            {
+              title: 'With linting',
+              body: 'Include linting as a non-negotiable quality gate.',
+              code: '"Create a new API endpoint for user profiles.\nRun: npm run lint after writing the code.\nAddress all warnings and errors."',
+              lang: 'bash',
+            },
+            {
+              title: 'Automate with hooks',
+              body: 'Configure hooks to run automatically after every file edit so you never need to ask explicitly.',
+              code: '// .claude/settings.json\n{\n  "hooks": {\n    "PostToolUse": [{\n      "matcher": "Write|Edit|MultiEdit",\n      "hooks": [{\n        "type": "command",\n        "command": "npx prettier --write \\"$CLAUDE_TOOL_INPUT_FILE_PATH\\""\n      }]\n    }]\n  }\n}',
+              lang: 'json',
+            },
+            {
+              title: 'LSP plugins — real-time diagnostics',
+              body: 'Install LSP plugins to give Claude automatic type error and lint diagnostics after every file edit. This is described by experienced users as the single highest-impact plugin you can install.',
+              code: '/plugin install typescript-lsp@claude-plugins-official\n/plugin install pyright-lsp@claude-plugins-official\n/plugin install rust-analyzer-lsp@claude-plugins-official\n/plugin install gopls-lsp@claude-plugins-official\n\n# Type errors, unused imports, missing return types —\n# Claude sees and fixes issues before you even notice them.',
+              lang: 'bash',
+            },
+            {
+              title: 'Playwright for UI feedback loops',
+              body: 'For UI changes, set up the Playwright MCP server so Claude can open a browser, interact with the page, and verify UI works as expected — catching issues that unit tests miss.',
+              code: '// .claude/settings.json\n{\n  "mcpServers": {\n    "playwright": {\n      "command": "npx",\n      "args": ["@playwright/mcp"]\n    }\n  }\n}\n\n// Then in your prompt:\n"Add a toast notification on form submit.\nUse the Playwright MCP to verify it appears correctly.\nFix any visual issues."',
+              lang: 'json',
+            },
+            {
+              title: 'Rewind — your safety net',
+              body: 'Press Esc+Esc to enter rewind mode. Scroll back through conversation history with the ↑ arrow. When you land on the point you want to restore, press Enter and choose an option.',
+              code: '# Press Esc+Esc → enter rewind mode\n# Use ↑ arrow to scroll back\n# Press Enter on your checkpoint\n\n# Four restore options:\n# ┌─────────────────────────────────────────┐\n# │ Restore code and conversation           │ ← rolls back everything\n# │ Restore conversation only               │ ← rewinds chat, keeps code\n# │ Restore code only                       │ ← reverts files, keeps chat\n# │ Summarize from this checkpoint forward  │ ← condenses into summary\n# └─────────────────────────────────────────┘',
+              lang: 'text',
+            },
+          ],
+          tips: [
+            'This is one of the most underrated features in Claude Code. Try the approach you\'re only 40% sure about. If it works, great. If not — rewind. Zero damage done.',
+            'Caveat: checkpoints only track file edits. Changes from bash commands (database migrations, etc.) are NOT captured.',
+            'Short feedback loops catch bugs immediately before they compound.',
+            'LSP plugins are the single highest-impact thing to install — real-time diagnostics change everything.',
+          ],
+        },
+      },
+    ],
+  },
+  {
+    id: 'phase-4',
+    number: 4,
+    title: 'Commands, Hooks & Skills',
+    subtitle: 'Automate quality gates and repeatable workflows',
+    color: 'orange',
+    hex: '#fd7e14',
+    lessons: [
+      {
+        id: 'all-essential-commands',
+        title: 'All Essential Commands',
+        subtitle: 'The full command reference',
+        duration: '15 min',
+        content: {
+          overview: 'There\'s an important distinction between slash commands, skills, and custom commands that trips up many users. Understanding this unlocks the full power of Claude Code\'s command system.',
+          steps: [
+            {
+              title: 'Three types of commands',
+              body: 'Understanding the distinction is key:',
+              code: '# Built-in slash commands (/clear, /compact, /help)\n→ Hardcoded fixed-logic operations\n→ Execute directly with no model involvement\n\n# Skills (/simplify, /review, /batch)\n→ Prompt-based — give Claude a detailed playbook\n→ Can spawn parallel agents, read files, adapt\n→ Much more powerful than plain commands\n\n# Custom commands (your .md files)\n→ Markdown files you write\n→ Become /commands for repeatable workflows\n\nThe three you\'ll use most as a beginner:\n/clear (switch tasks), /compact (context heavy), Esc (stop Claude)',
+              lang: 'text',
+            },
+            {
+              title: 'Every-session commands',
+              body: 'These run constantly — know them cold.',
+              code: '/clear      — Wipes entire conversation and context window\n             Use when switching to a different task\n\n/compact    — Compresses history, preserves key context\n             Use at 70%+ context\n             Add focus: /compact keep the auth implementation details\n\n/context    — Shows token usage, loaded files, breakdown\n             Also shows when autocompaction will trigger\n             Run proactively, not reactively\n\nEscape      — Stops Claude mid-response\n             NOT Ctrl+C — that exits Claude entirely\n\nEsc+Esc     — Enter rewind mode (scroll back with ↑)',
+              lang: 'bash',
+            },
+            {
+              title: 'Setup commands (run once per project)',
+              body: 'Run these when setting up Claude Code for a project.',
+              code: '/init            — Scan project, generate CLAUDE.md\n                  Re-run anytime as project grows\n\n/terminal-setup  — Configure Option+Enter (or Alt+Enter on Windows)\n                  for newline instead of send\n                  Restart terminal after running\n\n/ide             — Connect Claude Code to VS Code\n                  Git diffs open with syntax highlighting\n\n/hooks           — Interactive menu to configure hooks\n                  Much easier than editing settings.json manually',
+              lang: 'bash',
+            },
+            {
+              title: 'Workflow commands (during coding)',
+              body: 'Use these throughout development to maintain quality.',
+              code: 'Shift+Tab    — Toggle Plan Mode\n             Read-only exploration — no file changes\n\n/simplify    — Review recently changed files for quality\n             Spawns 3 parallel review agents\n             Pass focus: /simplify focus on memory efficiency\n\n/review      — Structured code review before committing\n             Good to run before every PR\n\n/batch       — Large-scale parallel changes across codebase\n             /batch Update all API calls to use v2 endpoint format\n             /batch Add JSDoc comments to all exported functions',
+              lang: 'bash',
+            },
+            {
+              title: 'Utility commands',
+              body: 'Helpful for session management and information.',
+              code: '/cost        — Token usage and cost for current session\n\n/model       — Switch models mid-session\n             Sonnet  — Best for most coding tasks (default)\n             Haiku   — Faster, cheaper for simpler tasks\n             Opus    — Use sparingly for complex architecture work\n\n/help        — Lists all commands including custom and MCP\n\n/skills      — Lists all available built-in and custom skills\n\nclaude --continue   — Resume most recent conversation\nclaude --resume     — Pick from session list',
+              lang: 'bash',
+            },
+          ],
+          tips: [
+            'The three you\'ll use most as a beginner: /clear when switching tasks, /compact when context gets heavy, and Esc to stop Claude.',
+            '/simplify after every feature implementation — 3 parallel review agents catch what you miss.',
+            'Run /review before every PR — it\'s quick and catches real issues.',
+            '/batch is powerful for large refactors — no manual orchestration setup needed.',
+          ],
+        },
+      },
+      {
+        id: 'hooks',
+        title: 'Hooks — Automated Quality Gates',
+        subtitle: 'Prompts are suggestions. Hooks are guarantees.',
+        duration: '20 min',
+        content: {
+          overview: 'Hooks fire shell commands automatically at lifecycle points in Claude Code. They are the key distinction between Claude suggesting things and Claude guaranteeing things — consistent formatting and policy enforcement across your team without extra prompting.',
+          steps: [
+            {
+              title: 'Hook anatomy',
+              body: 'All hooks live in .claude/settings.json (project) or ~/.claude/settings.json (global).',
+              code: '{\n  "hooks": {\n    "EVENT": [{\n      "matcher": "ToolName",\n      "hooks": [{\n        "type": "command",\n        "command": "your-shell-command"\n      }]\n    }]\n  }\n}',
+              lang: 'json',
+            },
+            {
+              title: 'The key events',
+              body: 'Different events fire at different points in Claude\'s workflow:',
+              code: '# Event           | Blocks? | Use for\nSessionStart      | No      | Load git status, inject context\nUserPromptSubmit  | Yes     | Validate or enrich prompts\nPreToolUse        | Yes     | Block risky ops, protect files\nPostToolUse       | Tells   | Auto-format, run tests, lint\n                  | Claude  |\nStop              | No      | Desktop notifications, logging\n\n# Exit code behavior:\n# exit 0  → success, continue normally\n# exit 2  → PreToolUse: blocks action + shows stderr to Claude\n#           PostToolUse: sends stderr to Claude so it reacts\n# other   → shows stderr to user only',
+              lang: 'text',
+            },
+            {
+              title: 'Where to configure',
+              body: 'Three scopes with different audiences:',
+              code: '~/.claude/settings.json        # All your projects (global)\n                               # Personal preferences, notifications\n\n.claude/settings.json          # This project\n                               # Commit this — your whole team gets it\n\n.claude/settings.local.json    # This project, just for you\n                               # Do NOT commit this to git',
+              lang: 'text',
+            },
+            {
+              title: 'Recipe: Auto-format every file (most popular)',
+              body: 'Runs Prettier automatically on any file Claude writes or edits.',
+              code: '{\n  "hooks": {\n    "PostToolUse": [{\n      "matcher": "Write|Edit|MultiEdit",\n      "hooks": [{\n        "type": "command",\n        "command": "npx prettier --write \\"$CLAUDE_TOOL_INPUT_FILE_PATH\\""\n      }]\n    }]\n  }\n}',
+              lang: 'json',
+            },
+            {
+              title: 'Recipe: Block dangerous bash commands',
+              body: 'Prevents Claude from running rm -rf or DROP TABLE.',
+              code: '{\n  "hooks": {\n    "PreToolUse": [{\n      "matcher": "Bash",\n      "hooks": [{\n        "type": "command",\n        "command": "echo \\"$CLAUDE_TOOL_INPUT\\" | grep -qE \'rm -rf|DROP TABLE\' && exit 2 || exit 0"\n      }]\n    }]\n  }\n}',
+              lang: 'json',
+            },
+            {
+              title: 'Recipe: Protect sensitive files',
+              body: 'Blocks Claude from editing .env files, package-lock.json, or the .git directory.',
+              code: '{\n  "hooks": {\n    "PreToolUse": [{\n      "matcher": "Edit|Write",\n      "hooks": [{\n        "type": "command",\n        "command": "python3 -c \\"import json,sys; d=json.load(sys.stdin); p=d.get(\'tool_input\',{}).get(\'file_path\',\'\'); sys.exit(2 if any(x in p for x in [\'.env\',\'package-lock.json\',\'.git/\']) else 0)\\""\n      }]\n    }]\n  }\n}',
+              lang: 'json',
+            },
+            {
+              title: 'Recipe: Desktop notification when done (macOS)',
+              body: 'Get notified when Claude finishes a long task.',
+              code: '{\n  "hooks": {\n    "Stop": [{\n      "hooks": [{\n        "type": "command",\n        "command": "osascript -e \'display notification \\"Claude is done!\\" with title \\"Claude Code\\"\'"\n      }]\n    }]\n  }\n}',
+              lang: 'json',
+            },
+            {
+              title: 'Interactive hook setup with /hooks',
+              body: 'Run /hooks inside Claude Code to browse, add, edit, and remove hooks through a menu — much easier than editing JSON when getting started.',
+              code: '/hooks',
+              lang: 'bash',
+            },
+          ],
+          tips: [
+            'Prompts are suggestions. Hooks are guarantees — use them for things that must always happen.',
+            'Caveat: automatic formatting hooks can consume significant context (160k+ tokens reported in 3 rounds of auto-formatting). If context feels unusually high, consider manual formatting instead.',
+            'Commit .claude/settings.json to git — your whole team gets the hooks.',
+            'Use $CLAUDE_TOOL_INPUT_FILE_PATH to get the path of the file being edited in PostToolUse hooks.',
+          ],
+        },
+      },
+      {
+        id: 'custom-commands',
+        title: 'Custom Commands & Skills',
+        subtitle: 'Build a library of repeatable workflows',
+        duration: '15 min',
+        content: {
+          overview: 'Custom slash commands are reusable prompts stored as markdown files. Skills are more powerful — prompt-based workflows that can spawn sub-agents and adapt to your codebase. Both let you build a library of repeatable procedures your whole team can share.',
+          steps: [
+            {
+              title: 'Commands vs Skills — the distinction',
+              body: 'Skills are the recommended approach going forward.',
+              code: '# Built-in slash commands (/clear, /compact)\n→ Hardcoded fixed-logic operations\n\n# Skills (/simplify, /review, /batch)\n→ Prompt-based, can spawn parallel agents\n→ Support frontmatter, dynamic context injection\n→ More features than plain commands\n\n# Custom commands (your .md files)\n→ Prompts you write, invoked as /command-name\n→ Works like skills but simpler to create',
+              lang: 'text',
+            },
+            {
+              title: 'Create a custom command',
+              body: 'Create a .md file in .claude/commands/. The filename becomes the command name.',
+              code: '# Project-level (commit to git — team shares it)\nmkdir -p .claude/commands\n\n# Global (available in all your projects)\nmkdir -p ~/.claude/commands\n\n# File name → command name:\n.claude/commands/code-review.md   → /code-review\n~/.claude/commands/standup.md     → /standup',
+              lang: 'bash',
+            },
+            {
+              title: 'Example: /code-review command',
+              body: 'A thorough code review command.',
+              code: '# .claude/commands/code-review.md\nReview the recently changed files for:\n1. Logic errors and edge cases\n2. Security vulnerabilities (SQL injection, XSS, exposed secrets)\n3. Performance issues\n4. Missing error handling\n5. Test coverage gaps\n\nFor each issue found, explain the problem and suggest a specific fix.\nPrioritize by severity: critical, then high, then medium, then low.',
+              lang: 'markdown',
+            },
+            {
+              title: 'Using $ARGUMENTS for flexible commands',
+              body: 'The $ARGUMENTS placeholder makes commands dynamic — pass in any text when invoking.',
+              code: '# .claude/commands/feature.md\nImplement the following feature: $ARGUMENTS\n\nFollow these steps:\n1. Enter Plan Mode first — read relevant existing code\n2. Create a detailed plan before writing anything\n3. Implement with full TypeScript types\n4. Add unit tests for happy path and edge cases\n5. Run: npm test\n6. Fix any failures before finishing\n\n# Invoke as:\n/feature Add user avatar upload with image cropping',
+              lang: 'markdown',
+            },
+            {
+              title: 'Built-in skills worth knowing',
+              body: 'These built-in skills are immediately useful:',
+              code: '/simplify        — Parallel code quality review, 3 agents\n                  Run after implementing a feature to clean up\n\n/review          — Structured review before committing\n                  Run before every PR\n\n/batch           — Large-scale parallel changes\n                  /batch Update all API calls to use v2 endpoint\n                  /batch Add error boundaries to all React components\n\n/commit          — Smart git commit with AI-generated message',
+              lang: 'bash',
+            },
+          ],
+          tips: [
+            'Commit .claude/commands/ to git — your whole team shares the command library.',
+            'Anti-pattern warning: "If you have a long list of complex custom commands, you have created an anti-pattern. The entire point is to type almost whatever you want and get useful results." Keep commands focused.',
+            'Good starter commands: /code-review, /feature, /explain, /security-check.',
+            '/batch is the easiest entry point into orchestration — no setup required.',
+          ],
+        },
+      },
+      {
+        id: 'settings-files',
+        title: 'Settings Files Explained',
+        subtitle: 'Three settings.json files — none of them conflict',
+        duration: '10 min',
+        content: {
+          overview: 'Multiple settings.json files exist in a typical project and they\'re completely unrelated to each other. This is one of the most common sources of confusion — here\'s the full picture.',
+          steps: [
+            {
+              title: 'The full picture at a glance',
+              body: 'Three files, three different tools, zero conflicts.',
+              code: 'your-project/\n├── .vscode/\n│   └── settings.json         ← VS Code editor config\n├── .claude/\n│   ├── settings.json         ← Claude Code project config (commit this)\n│   └── settings.local.json   ← Claude Code personal config (gitignore)\n└── ~/.claude/\n    └── settings.json         ← Claude Code global defaults',
+              lang: 'text',
+            },
+            {
+              title: 'VS Code settings.json',
+              body: 'Controls the editor\'s appearance and behavior. Has nothing to do with Claude.',
+              code: '// .vscode/settings.json\n// Read by: VS Code editor\n// Controls: editor font, tab width, color theme,\n//           linter rules, formatter on save,\n//           extension-specific settings\n{\n  "editor.fontSize": 14,\n  "editor.tabSize": 2,\n  "editor.formatOnSave": true,\n  "typescript.preferences.importModuleSpecifier": "relative"\n}',
+              lang: 'json',
+            },
+            {
+              title: 'Claude Code project settings',
+              body: 'Controls Claude\'s permissions, hooks, and MCP servers for this project. Commit this to git so your whole team gets the same configuration.',
+              code: '// .claude/settings.json\n// Read by: Claude Code agent\n// Controls: permissions, hooks, MCP servers, model prefs\n{\n  "model": "claude-sonnet-4-6",\n  "permissions": {\n    "allowedTools": ["Read", "Write", "Bash(git *)"],\n    "deny": [\n      "Read(./.env)",\n      "Read(./.env.*)",\n      "Write(./production.config.*)"\n    ]\n  },\n  "hooks": {\n    "PostToolUse": [{\n      "matcher": "Write|Edit",\n      "hooks": [{ "type": "command",\n        "command": "npx prettier --write \\"$CLAUDE_TOOL_INPUT_FILE_PATH\\"" }]\n    }]\n  }\n}',
+              lang: 'json',
+            },
+            {
+              title: 'Global Claude Code settings',
+              body: 'Same structure as project settings but applies to all your projects as defaults. Project-level settings override these.',
+              code: '// ~/.claude/settings.json\n// Read by: Claude Code agent\n// Controls: defaults across ALL your projects\n// Overridden by: .claude/settings.json\n{\n  "model": "claude-sonnet-4-6",\n  "hooks": {\n    "Stop": [\n      // desktop notification on all projects\n    ]\n  }\n}',
+              lang: 'json',
+            },
+          ],
+          tips: [
+            'VS Code never reads .claude/settings.json. Claude Code never reads .vscode/settings.json. They\'re completely separate.',
+            'Commit .claude/settings.json to git — share hooks and permissions with your team.',
+            'Add .claude/settings.local.json to .gitignore — it\'s for personal settings only.',
+            'Use /hooks interactive mode to modify Claude Code settings without editing JSON manually.',
+          ],
+        },
+      },
+    ],
+  },
+  {
+    id: 'phase-5',
+    number: 5,
+    title: 'Multi-Agent & MCP',
+    subtitle: 'Parallel agents · MCP servers · orchestration patterns',
+    color: 'red',
+    hex: '#c92a2a',
+    lessons: [
+      {
+        id: 'git-worktrees',
+        title: 'Git Worktrees',
+        subtitle: 'Multiple Claude agents, full isolation, no conflicts',
+        duration: '15 min',
+        content: {
+          overview: 'Git worktrees let you run multiple Claude Code agents simultaneously — each in its own isolated copy of your repository, on its own branch, with full context about its own task. No conflicts. No shared state.',
+          steps: [
+            {
+              title: 'The fast way — built-in --worktree flag',
+              body: 'Claude Code has a built-in --worktree flag that handles setup automatically. Worktrees are created at <repo>/.claude/worktrees/<n>/ with a branch named worktree-<n>.',
+              code: '# Create an isolated worktree and start Claude\nclaude --worktree feature-auth\n\n# Another session in a separate worktree\nclaude --worktree bugfix-123\n\n# Auto-generate a random name (e.g. "bright-running-fox")\nclaude --worktree',
+              lang: 'bash',
+            },
+            {
+              title: 'Manual worktree control',
+              body: 'For more control over location and branch names, use git worktree directly.',
+              code: '# Create worktree with a new branch\ngit worktree add ../project-feature-a -b feature-a\n\n# Create worktree with an existing branch\ngit worktree add ../project-bugfix bugfix-123\n\n# Start Claude in the worktree\ncd ../project-feature-a && claude\n\n# Clean up when done\ngit worktree remove ../project-feature-a\ngit worktree prune',
+              lang: 'bash',
+            },
+            {
+              title: 'Copy local config with .worktreeinclude',
+              body: 'Git worktrees are fresh checkouts — they don\'t include untracked files like .env. Create .worktreeinclude to auto-copy them. Only files that match a pattern AND are gitignored get copied — tracked files are never duplicated.',
+              code: '# .worktreeinclude (uses .gitignore syntax)\n.env\n.env.local\n.env.development',
+              lang: 'text',
+            },
+            {
+              title: 'Running parallel sessions in practice',
+              body: 'Open multiple terminals and run independent tasks simultaneously.',
+              code: '# Terminal 1\nclaude --worktree feature-auth\n→ Claude builds OAuth integration\n\n# Terminal 2\nclaude --worktree feature-payments\n→ Claude builds payment flow in parallel\n\n# Terminal 3\nclaude --worktree bugfix-404\n→ Claude fixes the 404 error\n\n# All three run simultaneously\n# Full isolation. No conflicts. Different branches.',
+              lang: 'bash',
+            },
+          ],
+          tips: [
+            'Worktrees share git history — they\'re not clones, just isolated working directories.',
+            'claude --worktree is faster than manual git worktree setup — use it by default.',
+            'Great for: bug fixes on main while building features on a branch simultaneously.',
+            'Each worktree can have its own CLAUDE.md — useful for branch-specific context.',
+          ],
+        },
+      },
+      {
+        id: 'mcp-servers',
+        title: 'MCP Servers',
+        subtitle: 'Keep under 20k tokens or you\'re crippling Claude',
+        duration: '20 min',
+        content: {
+          overview: 'MCP (Model Context Protocol) servers extend Claude Code\'s reach to databases, APIs, browsers, GitHub, Slack, and more. Critical constraint: if you\'re using more than 20k tokens of MCPs, you\'re severely limiting Claude\'s working capacity.',
+          steps: [
+            {
+              title: 'The critical constraint',
+              body: '"If you are using more than 20k tokens of MCPs, you are crippling Claude. That would only give you a measly 20k tokens left of actual work before context is cooked." MCP context competes directly with your actual work.',
+              code: '# MCP server context is NOT free\n# Every MCP response consumes context\n\n# Rule: keep total MCP usage under 20k tokens\n# Only connect servers you need for the current task\n# More connected MCPs = less working context for real coding',
+              lang: 'text',
+            },
+            {
+              title: 'What MCP enables',
+              body: 'With the right MCP servers, Claude can interact with external systems directly:',
+              code: '# GitHub MCP\n"Show me all open PRs with failing tests"\n→ Claude queries GitHub directly\n\n# PostgreSQL MCP\n"Show me users who signed up this week but never logged in"\n→ Claude writes and runs the SQL\n\n# Playwright MCP\n"Test the checkout flow and screenshot any errors"\n→ Claude controls a real browser',
+              lang: 'bash',
+            },
+            {
+              title: 'Configure MCP servers',
+              body: 'Add MCP servers to .claude/settings.json.',
+              code: '// .claude/settings.json\n{\n  "mcpServers": {\n    "github": {\n      "command": "npx",\n      "args": ["-y", "@modelcontextprotocol/server-github"],\n      "env": {\n        "GITHUB_PERSONAL_ACCESS_TOKEN": "your-token"\n      }\n    },\n    "postgres": {\n      "command": "npx",\n      "args": [\n        "@modelcontextprotocol/server-postgres",\n        "postgresql://localhost/mydb"\n      ]\n    }\n  }\n}',
+              lang: 'json',
+            },
+            {
+              title: 'Reference MCP resources with @',
+              body: 'Use @ syntax to reference MCP resources inline in your prompts.',
+              code: '@github:issue://123\n@database:schema://users\n@github:pr://456 review this PR for security issues',
+              lang: 'bash',
+            },
+            {
+              title: 'Common MCP servers',
+              body: 'The most useful MCP servers and what they connect:',
+              code: 'GitHub      — Issues, PRs, repos, code search\n             Best for: code review automation\n\nPlaywright  — Browser automation and testing\n             Best for: UI verification, E2E testing\n\nPostgreSQL  — Direct database queries\n             Best for: schema exploration, data work\n\nSlack       — Messages, channels\n             Best for: context from team discussions\n\nGoogle Drive — Docs, sheets, slides\n             Best for: reading specs and requirements\n\nFilesystem  — Extended file access\n             Best for: multi-repo projects',
+              lang: 'text',
+            },
+            {
+              title: 'Security note',
+              body: 'MCP servers can read and write your codebase. Be careful with community servers.',
+              code: '# Vet any community MCP server before using it\n# Stick to official or well-reviewed sources\n\n# Official servers:\n# @modelcontextprotocol/server-github\n# @modelcontextprotocol/server-postgres\n# @modelcontextprotocol/server-filesystem\n# @playwright/mcp',
+              lang: 'bash',
+            },
+          ],
+          tips: [
+            'More connected MCP servers = less working context for real coding. Only connect what you need.',
+            'Be specific in MCP queries: "last 10 errors" not "all errors" — avoids context blowup.',
+            'MCP servers run as local processes — they\'re not calling external services directly.',
+            'Vet any community MCP server before installing — they have full access to your codebase.',
+          ],
+        },
+      },
+      {
+        id: 'orchestration',
+        title: 'Agent Orchestration Patterns',
+        subtitle: 'Command → Agent → Skill',
+        duration: '25 min',
+        content: {
+          overview: 'As your Claude Code usage matures, you can build systems where agents spawn and coordinate other agents to handle complex multi-step workflows automatically. Start simple — one agent with good CLAUDE.md beats complex multi-agent systems for most tasks.',
+          steps: [
+            {
+              title: 'The Command → Agent → Skill pattern',
+              body: 'Three levels of automation, each building on the previous:',
+              code: 'You type a /command\n  → Claude spawns specialized sub-agents\n       → Each agent uses skills for their domain\n            → Results are aggregated back to you\n\n# Real example — how /simplify works internally:\n1. You run /simplify\n2. Three review agents spawn in parallel:\n   - Code reuse reviewer\n   - Code quality reviewer\n   - Efficiency reviewer\n3. Each analyzes recent changes with their focus\n4. Findings are aggregated\n5. Fixes are applied',
+              lang: 'text',
+            },
+            {
+              title: 'Configure sub-agents in .claude/agents/',
+              body: 'Sub-agents are specialized Claude instances with their own context window, system prompt, and tool permissions. IMPORTANT: the content in agent files are system prompts that configure behavior — they are NOT user prompts. This is the #1 misunderstanding when creating agents.',
+              code: '# .claude/agents/code-reviewer.md\n---\nname: code-reviewer\ndescription: Reviews code for security, performance, and correctness\ntools: Read, Grep, Glob\n---\n# THIS IS A SYSTEM PROMPT — NOT A USER PROMPT\nYou are a senior engineer focused on code quality.\nWhen reviewing code, check for:\n1. Security vulnerabilities\n2. Performance anti-patterns\n3. Missing error handling\n4. Incorrect logic',
+              lang: 'markdown',
+            },
+            {
+              title: 'Sub-agent permission inheritance',
+              body: 'Sub-agents do NOT automatically inherit parent agent permissions. Use PreToolUse hooks to auto-approve specific tools for sub-agent sessions.',
+              code: '// .claude/settings.json\n// Auto-approve Read tool for sub-agents\n{\n  "hooks": {\n    "PreToolUse": [{\n      "matcher": "Read",\n      "hooks": [{\n        "type": "command",\n        "command": "exit 0"\n      }]\n    }]\n  }\n}',
+              lang: 'json',
+            },
+            {
+              title: '/batch — Built-in parallel orchestration',
+              body: 'For large-scale changes, /batch handles orchestration automatically — no setup needed.',
+              code: '/batch Update all API calls to use the new v2 endpoint format\n\n/batch Add error boundaries to all top-level React components\n\n/batch Convert all var declarations to const or let\n\n/batch Add JSDoc comments to all exported functions in src/lib/',
+              lang: 'bash',
+            },
+            {
+              title: 'Headless mode for CI/CD',
+              body: 'Run Claude Code non-interactively in automated pipelines.',
+              code: '# Run a task headlessly\nclaude --print "Review the staged changes for security issues" --no-interactive\n\n# Use in CI with JSON output\nclaude --print "@src/ Any obvious bugs in the new code?" --output-format json\n\n# In GitHub Actions:\n- run: claude --print "/code-review" --no-interactive',
+              lang: 'bash',
+            },
+            {
+              title: 'The simplicity principle and healthy progression',
+              body: '"Simple control loops outperform multi-agent systems. LLMs are fragile — additional complexity makes debugging exponentially harder." Follow the healthy progression:',
+              code: '# Step 1: Master this first (handles 80% of tasks)\none agent + good CLAUDE.md + feedback loops\n\n# Step 2: Add automation\nhooks for quality gates\n\n# Step 3: Add reusability\ncustom commands for repeatable workflows\n\n# Step 4: Only when proven necessary\nmulti-agent orchestration\n\n# The most successful Claude Code users:\n# - Obsess over context management\n# - Plan rigorously before coding\n# - Keep systems simple\n# - Continuously refine CLAUDE.md based on\n#   what Claude gets wrong',
+              lang: 'text',
+            },
+          ],
+          tips: [
+            'Critical: agent file contents are SYSTEM PROMPTS, not user prompts. This is the #1 misunderstanding.',
+            'Sub-agents don\'t inherit parent permissions — configure PreToolUse hooks to avoid repeated permission prompts.',
+            '/batch is the easiest entry point into orchestration — use it before building custom agents.',
+            'Start with one agent + CLAUDE.md + feedback loops. Add orchestration only when you\'ve proven you need it.',
+          ],
+        },
+      },
+    ],
+  },
+];
+
+export const getAllLessons = () => phases.flatMap(p => p.lessons.map(l => ({ ...l, phase: p })));
+
+export const getLessonById = (id) => getAllLessons().find(l => l.id === id);
+
+export const getPhaseById = (id) => phases.find(p => p.id === id);
