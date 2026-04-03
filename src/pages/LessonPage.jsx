@@ -1,4 +1,5 @@
-import { Box, Title, Text, Badge, Group, Button, Paper, List, ThemeIcon, Divider, Stepper } from '@mantine/core';
+import { Box, Title, Text, Badge, Group, Button, Paper, List, ThemeIcon, Divider, Stepper, Stack } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
 import { IconCheck, IconArrowLeft, IconArrowRight, IconBulb } from '@tabler/icons-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { getLessonById, getAllLessons } from '../data/curriculum';
@@ -7,6 +8,7 @@ import { CodeBlock } from '../components/CodeBlock';
 export function LessonPage({ completed, onToggle }) {
   const { id } = useParams();
   const navigate = useNavigate();
+  const isMobile = useMediaQuery('(max-width: 600px)');
   const lesson = getLessonById(id);
   const allLessons = getAllLessons();
   const idx = allLessons.findIndex(l => l.id === id);
@@ -22,32 +24,46 @@ export function LessonPage({ completed, onToggle }) {
     <Box>
       {/* Header */}
       <Box mb="xl">
-        <Group mb="sm" gap="xs">
-          <Badge color={phase.color} variant="light" size="sm" style={{ cursor: 'pointer' }} onClick={() => navigate(`/phase/${phase.id}`)}>
+        <Group mb="sm" gap="xs" wrap="wrap">
+          <Badge
+            color={phase.color}
+            variant="light"
+            size="sm"
+            style={{ cursor: 'pointer' }}
+            onClick={() => navigate(`/phase/${phase.id}`)}
+          >
             Phase {phase.number}: {phase.title}
           </Badge>
           <Text size="xs" c="dimmed">{lesson.duration}</Text>
         </Group>
-        <Title order={2} mb={4}>{lesson.title}</Title>
+        <Title order={2} mb={4} style={{ lineHeight: 1.3 }}>{lesson.title}</Title>
         <Text c="dimmed" size="sm">{lesson.subtitle}</Text>
       </Box>
 
       {/* Overview */}
       <Paper p="md" radius="md" mb="xl" style={{ background: `${phase.hex}12`, border: `1px solid ${phase.hex}30` }}>
-        <Text size="sm">{content.overview}</Text>
+        <Text size="sm" style={{ whiteSpace: 'pre-line' }}>{content.overview}</Text>
       </Paper>
 
       {/* Steps */}
       <Box mb="xl">
         <Title order={4} mb="md">Steps</Title>
-        <Stepper orientation="vertical" active={-1} styles={{ step: { cursor: 'default' } }}>
+        <Stepper
+          orientation="vertical"
+          active={-1}
+          styles={{
+            step: { cursor: 'default' },
+            stepBody: { minWidth: 0 },
+            stepDescription: { minWidth: 0 },
+          }}
+        >
           {content.steps.map((step, i) => (
             <Stepper.Step
               key={i}
               label={<Text fw={600} size="sm">{step.title}</Text>}
               description={
-                <Box pb="md">
-                  <Text size="sm" c="dimmed" mb="xs">{step.body}</Text>
+                <Box pb="md" style={{ minWidth: 0, maxWidth: '100%' }}>
+                  <Text size="sm" c="dimmed" mb="xs" style={{ whiteSpace: 'pre-line' }}>{step.body}</Text>
                   {step.code && <CodeBlock code={step.code} lang={step.lang} />}
                 </Box>
               }
@@ -76,32 +92,85 @@ export function LessonPage({ completed, onToggle }) {
 
       <Divider mb="xl" />
 
-      {/* Actions */}
-      <Group justify="space-between" wrap="wrap" gap="sm">
-        <Group gap="sm">
-          {prev && (
-            <Button variant="subtle" color="gray" size="sm" leftSection={<IconArrowLeft size={14} />} onClick={() => navigate(`/lesson/${prev.id}`)}>
-              {prev.title}
-            </Button>
-          )}
-        </Group>
-        <Group gap="sm">
+      {/* Bottom nav — stacks on mobile */}
+      {isMobile ? (
+        <Stack gap="sm">
           <Button
+            fullWidth
             variant={done ? 'light' : 'filled'}
             color={done ? 'teal' : phase.color}
-            size="sm"
-            leftSection={done ? <IconCheck size={14} /> : null}
+            size="md"
+            leftSection={done ? <IconCheck size={16} /> : null}
             onClick={() => onToggle(lesson.id)}
           >
             {done ? 'Completed' : 'Mark as Complete'}
           </Button>
-          {next && (
-            <Button variant="light" color={next.phase.color} size="sm" rightSection={<IconArrowRight size={14} />} onClick={() => navigate(`/lesson/${next.id}`)}>
-              {next.title}
+          <Group grow gap="sm">
+            {prev ? (
+              <Button
+                variant="subtle"
+                color="gray"
+                size="sm"
+                leftSection={<IconArrowLeft size={14} />}
+                onClick={() => navigate(`/lesson/${prev.id}`)}
+                style={{ flex: 1, overflow: 'hidden' }}
+              >
+                <Text size="sm" truncate>Prev</Text>
+              </Button>
+            ) : <Box style={{ flex: 1 }} />}
+            {next ? (
+              <Button
+                variant="light"
+                color={next.phase.color}
+                size="sm"
+                rightSection={<IconArrowRight size={14} />}
+                onClick={() => navigate(`/lesson/${next.id}`)}
+                style={{ flex: 1, overflow: 'hidden' }}
+              >
+                <Text size="sm" truncate>Next</Text>
+              </Button>
+            ) : <Box style={{ flex: 1 }} />}
+          </Group>
+        </Stack>
+      ) : (
+        <Group justify="space-between" wrap="wrap" gap="sm">
+          <Group gap="sm">
+            {prev && (
+              <Button
+                variant="subtle"
+                color="gray"
+                size="sm"
+                leftSection={<IconArrowLeft size={14} />}
+                onClick={() => navigate(`/lesson/${prev.id}`)}
+              >
+                <Text size="sm" maw={160} truncate>{prev.title}</Text>
+              </Button>
+            )}
+          </Group>
+          <Group gap="sm">
+            <Button
+              variant={done ? 'light' : 'filled'}
+              color={done ? 'teal' : phase.color}
+              size="sm"
+              leftSection={done ? <IconCheck size={14} /> : null}
+              onClick={() => onToggle(lesson.id)}
+            >
+              {done ? 'Completed' : 'Mark as Complete'}
             </Button>
-          )}
+            {next && (
+              <Button
+                variant="light"
+                color={next.phase.color}
+                size="sm"
+                rightSection={<IconArrowRight size={14} />}
+                onClick={() => navigate(`/lesson/${next.id}`)}
+              >
+                <Text size="sm" maw={160} truncate>{next.title}</Text>
+              </Button>
+            )}
+          </Group>
         </Group>
-      </Group>
+      )}
     </Box>
   );
 }

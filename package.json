@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "homepage": "https://cjcrisostomo.github.io/idol-claude",
+  "homepage": "https://cloudcj.github.io/idol-claude",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
