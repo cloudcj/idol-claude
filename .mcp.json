@@ -13,6 +13,17 @@
       "command": "lean-ctx",
       "args": [],
       "env": {}
+    },
+    "context7": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@upstash/context7-mcp",
+        "--api-key",
+        "ctx7sk-1aa3d882-a6d8-4442-ad20-9da2d4b221c9"
+      ],
+      "env": {}
     }
   }
 }
