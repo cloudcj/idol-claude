@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python manage.py *)",        // Django management commands
+      "Bash(pytest *)",                   // run backend tests
+      "Bash(pnpm *)",                     // frontend commands
+      "Bash(git diff *)",                 // read-only git
+      "Bash(git log *)",
+      "Bash(git status)",
+      "Read(**)",                         // read any file
+      "Write(backend/apps/**)",           // write Django app files
+      "Write(frontend/src/**)"            // write React source files
+    ],
+    "deny": [
+      "Bash(git push *)",                 // no auto-push
+      "Bash(dropdb *)",                   // never drop the DB
+      "Bash(rm -rf *)",                   // no destructive deletes
+      "Write(.env*)"                      // never touch env files
+    ]
+  }
+}
